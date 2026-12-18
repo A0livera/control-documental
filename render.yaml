@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: control-documental
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: SESSION_SECURE_COOKIE
+        value: "true"

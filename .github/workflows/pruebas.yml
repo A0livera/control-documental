@@ -1,0 +1,66 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, fileinfo, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Compilar recursos
+        run: npm run build
+
+      - name: Preparar el entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Revisar el estilo del código
+        run: vendor/bin/pint --test
+
+      - name: Ejecutar las pruebas
+        run: php artisan test
+
+  imagen:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir la imagen de la demostración
+        run: docker build -t control-documental .
+
+      - name: Arrancar y comprobar la demostración
+        run: |
+          docker run -d --name demo --memory 512m -e PORT=10000 -p 10000:10000 control-documental
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null http://localhost:10000/up || { docker logs demo; exit 1; }
+          curl --silent --fail http://localhost:10000/ | tee inicio.html | grep 'Demostración pública'
+          grep 'cuenta de ejemplo' inicio.html
+          curl --silent --fail --output /dev/null "http://localhost:10000$(grep -o '/build/assets/[^"]*\.css' inicio.html | head -1)"
+          pagina=$(curl --silent --fail --cookie-jar galletas http://localhost:10000/login)
+          token=$(echo "$pagina" | grep -o 'name="_token" value="[^"]*' | head -1 | cut -d'"' -f4)
+          curl --silent --fail --location --cookie galletas --cookie-jar galletas --data-urlencode "_token=$token" --data-urlencode email=autor@example.com --data-urlencode password=password http://localhost:10000/login | grep 'Procedimiento de compras'

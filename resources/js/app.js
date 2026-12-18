@@ -1,0 +1,91 @@
+// Mejoras de las pantallas de trabajo. Sin JavaScript, todo sigue funcionando.
+
+// La lista se actualiza mientras se escribe, sin recargar la página.
+const buscador = document.querySelector('[data-buscador]');
+
+if (buscador) {
+    let espera;
+    let peticion;
+
+    const buscar = async () => {
+        clearTimeout(espera);
+        peticion?.abort();
+        peticion = new AbortController();
+
+        const url = new URL(buscador.action);
+        url.search = new URLSearchParams([...new FormData(buscador)].filter(([, valor]) => valor !== ''));
+
+        try {
+            const respuesta = await fetch(url, { signal: peticion.signal });
+            const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+            const nuevos = respuesta.ok && pagina.querySelector('#resultados');
+
+            // Sin resultados en la respuesta, la sesión terminó o hubo un error.
+            if (!nuevos) {
+                location.href = url;
+                return;
+            }
+
+            document.querySelector('#lista').replaceWith(nuevos.querySelector('#lista'));
+            document.querySelector('#total').textContent = nuevos.querySelector('#total').textContent;
+            history.replaceState(null, '', url);
+        } catch (error) {
+            if (error.name !== 'AbortError') location.href = url;
+        }
+    };
+
+    buscador.addEventListener('input', () => {
+        clearTimeout(espera);
+        espera = setTimeout(buscar, 250);
+    });
+    buscador.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+        buscar();
+    });
+}
+
+// Zona para soltar archivos: muestra el elegido y avisa si pesa demasiado.
+document.querySelectorAll('[data-zona]').forEach((zona) => {
+    const campo = zona.querySelector('input');
+    const texto = zona.querySelector('[data-elegido]');
+    const inicial = texto.textContent;
+
+    const mostrar = () => {
+        const archivo = campo.files[0];
+        const excedido = archivo && archivo.size > Number(zona.dataset.maximo) * 1024;
+
+        campo.setCustomValidity(excedido ? 'El archivo pesa demasiado.' : '');
+        texto.textContent = !archivo
+            ? inicial
+            : `${archivo.name} (${(archivo.size / 1048576).toLocaleString('es', { maximumFractionDigits: 2 })} MB)${excedido ? '. Pesa demasiado, elige otro.' : ''}`;
+        texto.classList.toggle('text-red-700', Boolean(excedido));
+    };
+
+    campo.addEventListener('change', mostrar);
+    ['dragenter', 'dragover'].forEach((tipo) => zona.addEventListener(tipo, () => zona.classList.add('encima')));
+    ['dragleave', 'drop'].forEach((tipo) => zona.addEventListener(tipo, () => zona.classList.remove('encima')));
+    mostrar();
+});
+
+// La hoja de muestra se va llenando con lo que se escribe en el formulario.
+document.querySelectorAll('[data-refleja]').forEach((destino) => {
+    const campo = document.getElementById(destino.dataset.refleja);
+    const inicial = destino.textContent;
+
+    const copiar = () => {
+        const valor = campo.selectedOptions ? campo.selectedOptions[0].dataset.codigo : campo.value.trim();
+        destino.textContent = valor || inicial;
+    };
+
+    campo.addEventListener('input', copiar);
+    copiar();
+});
+
+// Cuentas de la demostración: un toque rellena el acceso.
+document.querySelectorAll('[data-cuenta]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+        document.getElementById('email').value = boton.dataset.cuenta;
+        document.getElementById('password').value = 'password';
+        document.getElementById('entrar').focus();
+    });
+});
