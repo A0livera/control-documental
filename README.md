@@ -6,6 +6,8 @@ Aplicación web sencilla para saber siempre cuál es la versión vigente de cada
 
 Es un proyecto de demostración: las personas y los documentos son ficticios.
 
+**[Probar la demostración en línea](https://control-documental-kveo.onrender.com)** (puede tardar cerca de un minuto en abrir)
+
 ![Portada con un documento de muestra y los pasos borrador, en revisión y vigente](docs/capturas/portada.png)
 
 ## Qué hace
