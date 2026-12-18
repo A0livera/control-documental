@@ -14,4 +14,7 @@ return [
     // cambia cualquier archivo subido por uno de ejemplo.
     'demostracion' => (bool) env('DOCUMENTAL_DEMOSTRACION', false),
 
+    // Perfil de LinkedIn que se ofrece en la portada. Vacío, no se muestra.
+    'linkedin' => env('DOCUMENTAL_LINKEDIN', 'https://www.linkedin.com/in/anaoliveragarcia'),
+
 ];

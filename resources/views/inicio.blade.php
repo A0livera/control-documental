@@ -108,5 +108,11 @@
     <section class="bg-marca-oscuro px-5 py-20 text-center text-white">
         <h2 class="mx-auto max-w-2xl text-3xl font-extrabold sm:text-5xl">Empieza por el documento que más se consulta</h2>
         <a href="{{ $entrar }}" class="boton-claro mt-8">{{ $llamada }}</a>
+        @if (config('documental.linkedin'))
+            <p class="mx-auto mt-10 max-w-xl text-lg text-marca-claro">
+                ¿Quieres algo así para tu empresa?
+                <a href="{{ config('documental.linkedin') }}" target="_blank" rel="noopener" class="inline-block font-semibold text-white underline underline-offset-4 hover:decoration-2">Escríbeme por LinkedIn<span class="sr-only"> (se abre en otra pestaña)</span></a>
+            </p>
+        @endif
     </section>
 </x-layout>
