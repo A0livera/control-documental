@@ -14,6 +14,7 @@ class CuentasTest extends TestCase
     public function test_la_portada_es_publica_y_lleva_a_donde_toca(): void
     {
         $this->get('/')->assertOk()->assertSee('href="'.route('login').'"', false)
+            ->assertSee('href="https://wa.me/'.config('documental.whatsapp').'?text=', false)
             ->assertSee('href="'.config('documental.linkedin').'"', false);
 
         $this->actingAs(User::factory()->create())->get('/')->assertOk()->assertSee('Ver documentos');
