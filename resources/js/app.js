@@ -89,3 +89,13 @@ document.querySelectorAll('[data-cuenta]').forEach((boton) => {
         document.getElementById('entrar').focus();
     });
 });
+
+// Fondo del acceso: la luz sigue el puntero.
+const archivador = document.querySelector('[data-archivador]');
+
+if (archivador) {
+    addEventListener('pointermove', (evento) => {
+        archivador.style.setProperty('--x', `${evento.clientX}px`);
+        archivador.style.setProperty('--y', `${evento.clientY}px`);
+    });
+}

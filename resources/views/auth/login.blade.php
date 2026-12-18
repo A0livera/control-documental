@@ -1,5 +1,6 @@
 <x-layout titulo="Iniciar sesión">
-    <div class="tarjeta mx-auto max-w-md sm:mt-6 sm:p-8">
+    <x-archivador />
+    <div class="tarjeta aparece mx-auto max-w-md shadow-2xl sm:mt-6 sm:p-8">
         <h1 class="text-3xl font-extrabold">Iniciar sesión</h1>
         @if (config('documental.demostracion'))
             <p class="mt-3 text-slate-700">Elige una cuenta de ejemplo. La contraseña de todas es <strong>password</strong>.</p>

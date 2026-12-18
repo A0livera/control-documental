@@ -200,6 +200,63 @@
     animation: aparecer 0.45s ease-out both;
 }
 
+/* Fondo del acceso */
+.archivador {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    background: var(--color-marca-oscuro);
+}
+
+/* Penumbra con una luz que sigue el puntero. */
+.archivador::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle 24rem at var(--x, 78%) var(--y, 30%), rgb(10 60 64 / 0.12), rgb(10 60 64 / 0.8));
+}
+
+.archivador-columnas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    gap: 1.75rem;
+    transform: translate(-50%, -50%) rotate(-11deg);
+}
+
+.archivador-columna {
+    width: clamp(13rem, 17vw, 26rem);
+    flex: none;
+    animation: subir 70s linear infinite;
+}
+
+.archivador-columna:nth-child(even) {
+    animation-direction: reverse;
+    animation-duration: 90s;
+}
+
+.archivador .hoja {
+    margin-bottom: 1.75rem;
+    filter: none;
+}
+
+/* Al escribir, el fondo se queda quieto para no distraer. */
+body:has(input:focus) .archivador-columna {
+    animation-play-state: paused;
+}
+
+/* Media serie en total, centrada: las columnas siempre cubren la pantalla. */
+@keyframes subir {
+    from {
+        transform: translateY(25%);
+    }
+    to {
+        transform: translateY(-25%);
+    }
+}
+
 @keyframes sellar {
     0% {
         opacity: 0;
@@ -231,5 +288,9 @@
     ::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+    }
+
+    .archivador-columna {
+        animation: none;
     }
 }
