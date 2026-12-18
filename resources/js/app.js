@@ -99,3 +99,57 @@ if (archivador) {
         archivador.style.setProperty('--y', `${evento.clientY}px`);
     });
 }
+
+// Mesa de quien redacta: soltar un borrador en «En revisión» lo envía.
+const destino = document.querySelector('[data-destino]');
+const borradores = document.querySelectorAll('[data-arrastrable]');
+let arrastrado = null;
+
+borradores.forEach((papel) => {
+    papel.draggable = true;
+    papel.addEventListener('dragstart', (evento) => {
+        arrastrado = papel;
+        evento.dataTransfer.effectAllowed = 'move';
+        evento.dataTransfer.setData('text/plain', '');
+        papel.classList.add('arrastrando');
+        destino.classList.add('disponible');
+    });
+    papel.addEventListener('dragend', () => {
+        arrastrado = null;
+        papel.classList.remove('arrastrando');
+        destino.classList.remove('disponible', 'encima');
+    });
+});
+
+if (destino) {
+    destino.addEventListener('dragover', (evento) => {
+        if (!arrastrado) return;
+        evento.preventDefault();
+        destino.classList.add('encima');
+    });
+    destino.addEventListener('dragleave', (evento) => {
+        if (!destino.contains(evento.relatedTarget)) destino.classList.remove('encima');
+    });
+    destino.addEventListener('drop', (evento) => {
+        if (!arrastrado) return;
+        evento.preventDefault();
+        const papel = arrastrado;
+        destino.querySelector('ul').prepend(papel);
+        papel.querySelector('form').requestSubmit();
+    });
+}
+
+// Bandeja de quien aprueba: el sello cae sobre la hoja y después se envía.
+document.querySelector('[data-sella]')?.addEventListener('submit', (evento) => {
+    const formulario = evento.currentTarget;
+    const hoja = document.querySelector('.bandeja .hoja:last-child');
+    const sello = hoja.querySelector('.sello');
+
+    evento.preventDefault();
+    formulario.querySelector('button').disabled = true;
+    sello.textContent = 'Vigente';
+    sello.dataset.tono = 'rojo';
+    sello.classList.add('sello-cae');
+    setTimeout(() => hoja.classList.add('archivada'), 750);
+    setTimeout(() => formulario.submit(), 1150);
+});

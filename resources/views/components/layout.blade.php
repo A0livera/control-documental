@@ -11,7 +11,7 @@
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', $portada ? 'resources/js/inicio.js' : 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-mesa text-tinta antialiased">
+<body @if (! $portada && auth()->check()) data-perfil="{{ auth()->user()->rol->value }}" @endif class="flex min-h-screen flex-col bg-mesa text-tinta antialiased">
     @if (config('documental.demostracion'))
         <p class="bg-amber-100 px-5 py-2.5 text-center text-sm font-medium text-amber-900">
             Demostración pública: no escribas datos reales. Los archivos que subas se cambian por uno de ejemplo.

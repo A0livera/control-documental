@@ -46,6 +46,12 @@ class Documento extends Model
         return $this->hasMany(Evento::class)->orderByDesc('id');
     }
 
+    /** @return HasOne<Evento, $this> */
+    public function ultimoEvento(): HasOne
+    {
+        return $this->hasOne(Evento::class)->latestOfMany();
+    }
+
     /** Quien solo lee ve únicamente los documentos con una versión vigente. */
     public function scopeVisiblesPara(Builder $consulta, User $usuario): void
     {

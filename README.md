@@ -15,6 +15,7 @@ Es un proyecto de demostración: las personas y los documentos son ficticios.
 - Avisa en la lista cuando un documento lleva 12 meses sin revisarse.
 - Retira los documentos que ya no se usan, sin borrar sus archivos.
 - Anota quién hizo cada cambio y cuándo.
+- Da a cada rol su propio inicio: un buscador para quien consulta, una mesa de trabajo para quien redacta y una bandeja para quien aprueba.
 - Explica el proceso en una portada pública, donde el visitante lleva un documento de muestra hasta vigente.
 
 ## Quién puede hacer qué

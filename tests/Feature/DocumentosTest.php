@@ -142,6 +142,43 @@ class DocumentosTest extends TestCase
         $this->get(route('documentos.show', $vigente))->assertOk()->assertDontSee('Historial')->assertDontSee('en trabajo');
     }
 
+    public function test_quien_redacta_ve_en_su_mesa_solo_lo_suyo(): void
+    {
+        $version = $this->crear(titulo: 'Borrador propio')->abierta;
+        $this->crear($this->aprobador, titulo: 'Borrador ajeno');
+        $this->actingAs($this->autor)->patch(route('versiones.enviar', $version));
+        $this->actingAs($this->aprobador)->patch(route('versiones.devolver', $version), ['motivo' => 'Falta la firma']);
+
+        $this->actingAs($this->autor)->get('/documentos')
+            ->assertSee('Falta la firma')
+            ->assertSee(route('versiones.enviar', $version))
+            ->assertViewHas('panel', fn (array $panel) => $panel['borradores']->modelKeys() === [$version->id]);
+
+        $this->put(route('versiones.update', $version), ['cambios' => 'Firmado', 'archivo' => $this->pdf('firmado')]);
+        $this->get('/documentos')->assertDontSee('Falta la firma');
+    }
+
+    public function test_la_bandeja_ofrece_lo_mas_antiguo_y_nunca_lo_propio(): void
+    {
+        $this->travelTo('2026-03-10 09:00');
+        $propia = $this->crear($this->aprobador)->abierta;
+        $this->patch(route('versiones.enviar', $propia));
+        $this->get('/documentos')->assertSee('Todo revisado');
+
+        $primera = $this->crear()->abierta;
+        $this->patch(route('versiones.enviar', $primera));
+        $this->travel(1)->days();
+        $segunda = $this->crear()->abierta;
+        $this->patch(route('versiones.enviar', $segunda));
+
+        $this->actingAs($this->aprobador)->get('/documentos')
+            ->assertSee('hay 2 documentos por revisar')
+            ->assertSee(route('versiones.aprobar', $primera))
+            ->assertDontSee(route('versiones.aprobar', $segunda))
+            ->assertDontSee(route('versiones.aprobar', $propia));
+        $this->get('/documentos?q=compras')->assertDontSee('por revisar');
+    }
+
     public function test_cada_rol_tiene_sus_limites(): void
     {
         $documento = $this->vigente();

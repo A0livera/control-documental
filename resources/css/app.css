@@ -97,7 +97,7 @@
         flex: 1;
         margin-block: 8%;
         background: repeating-linear-gradient(#dbe5e4 0 0.35rem, transparent 0.35rem 1.15rem);
-        mask: linear-gradient(#000 0 0) 0 0 / 100% 78% no-repeat, linear-gradient(#000 0 0) 0 100% / 55% 22% no-repeat;
+        mask: linear-gradient(#000 0 0) 0 0 / 100% round(down, 78%, 1.15rem) no-repeat, linear-gradient(#000 0 0) 0 0 / 55% 100% no-repeat;
     }
 
     /* Sello de goma. */
@@ -153,6 +153,102 @@
 
     html:not(.js) .solo-js {
         display: none;
+    }
+}
+
+/* Cada perfil tiene su tinta: todo lo que usa «marca» cambia con ella. */
+[data-perfil='autor'] {
+    --color-marca: #27468c;
+    --color-marca-oscuro: #172c5c;
+    --color-marca-claro: #dfe6f6;
+    --color-mesa: #f1f3f8;
+}
+
+[data-perfil='aprobador'] {
+    --color-marca: #6a2a5b;
+    --color-marca-oscuro: #431a39;
+    --color-marca-claro: #f2e3ee;
+    --color-mesa: #f6f2f5;
+}
+
+@layer components {
+    .perfil-cabecera {
+        @apply rounded-2xl bg-marca-oscuro p-5 text-white sm:p-9;
+    }
+
+    /* Los filtros de tipo son botones de opción con aspecto de ficha. */
+    .ficha-tipo {
+        @apply cursor-pointer rounded-lg px-4 py-2 font-medium ring-1 ring-white/40 transition hover:bg-white/10;
+    }
+
+    .ficha-tipo:has(:checked) {
+        @apply bg-white text-marca-oscuro;
+    }
+
+    .ficha-tipo:has(:focus-visible) {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+    }
+
+    .estante .hoja {
+        transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.4, 1);
+    }
+
+    .estante a:hover .hoja {
+        transform: translateY(-0.6rem) rotate(-1.5deg);
+    }
+
+    .columna {
+        @apply rounded-xl bg-mesa p-4 transition;
+    }
+
+    .columna-titulo {
+        @apply flex items-baseline justify-between text-lg font-bold;
+    }
+
+    .columna.disponible {
+        outline: 3px dashed var(--color-marca);
+        outline-offset: -3px;
+    }
+
+    .columna.encima {
+        @apply bg-marca-claro;
+        outline-style: solid;
+    }
+
+    .papel {
+        @apply rounded-lg bg-white p-4 shadow-sm transition hover:shadow-md;
+    }
+
+    .papel[draggable='true'] {
+        @apply cursor-grab active:cursor-grabbing;
+    }
+
+    .papel.arrastrando {
+        @apply rotate-2 opacity-60;
+    }
+
+    /* Hojas apiladas: la última es la que toca revisar. */
+    .bandeja {
+        display: grid;
+    }
+
+    .bandeja .hoja {
+        grid-area: 1 / 1;
+        transition: transform 0.5s ease-in, opacity 0.5s;
+    }
+
+    .bandeja .hoja:nth-last-child(2) {
+        transform: translate(-5%, 3%) rotate(-5deg);
+    }
+
+    .bandeja .hoja:nth-last-child(3) {
+        transform: translate(5%, 4%) rotate(6deg);
+    }
+
+    .bandeja .hoja.archivada {
+        transform: translate(60%, -25%) rotate(16deg);
+        opacity: 0;
     }
 }
 

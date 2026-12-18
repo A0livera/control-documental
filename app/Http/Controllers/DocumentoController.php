@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EstadoVersion;
+use App\Enums\Rol;
 use App\Enums\TipoDocumento;
 use App\Http\Requests\CrearDocumentoRequest;
 use App\Models\Documento;
+use App\Models\User;
+use App\Models\Version;
 use App\Services\ControlDocumental;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +30,8 @@ class DocumentoController extends Controller
         $filtro = $filtros[$texto('ver')] ?? null;
 
         return view('documentos.index', [
+            // El espacio de trabajo solo acompaña a la lista completa, no a una búsqueda.
+            'panel' => $busqueda === '' && ! $tipo && ! $filtro && ! $request->has('page') ? $this->panel($request->user()) : null,
             'busqueda' => $busqueda,
             'tipo' => $tipo,
             'filtro' => $filtro ? $texto('ver') : null,
@@ -83,6 +88,29 @@ class DocumentoController extends Controller
         $control->retirar($documento, $request->user(), $datos['motivo']);
 
         return back()->with('aviso', "{$documento->codigo} quedó retirado. Sus versiones se conservan.");
+    }
+
+    /**
+     * Lo que cada perfil tiene pendiente al entrar.
+     *
+     * @return array<string, mixed>
+     */
+    private function panel(User $usuario): array
+    {
+        $versiones = fn (EstadoVersion $estado) => Version::with(['documento.ultimoEvento', 'autor'])->where('estado', $estado);
+
+        return match ($usuario->rol) {
+            Rol::Lector => [],
+            Rol::Autor => [
+                'borradores' => $versiones(EstadoVersion::Borrador)->whereBelongsTo($usuario, 'autor')->latest('updated_at')->get(),
+                'enRevision' => $versiones(EstadoVersion::EnRevision)->whereBelongsTo($usuario, 'autor')->latest('updated_at')->get(),
+                'aprobadas' => $versiones(EstadoVersion::Vigente)->whereBelongsTo($usuario, 'autor')->latest('aprobada_en')->limit(3)->get(),
+            ],
+            // Primero lo que lleva más tiempo esperando. Lo propio lo aprueba otra persona.
+            Rol::Aprobador => [
+                'pendientes' => $versiones(EstadoVersion::EnRevision)->whereNot('autor_id', $usuario->id)->oldest('updated_at')->get(),
+            ],
+        };
     }
 
     /** @return array<string, array{string, \Closure}> */
